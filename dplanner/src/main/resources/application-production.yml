@@ -12,6 +12,11 @@ spring:
     url: ${ORACLE_URL}
     username: ${ORACLE_USER}
     password: ${ORACLE_PASSWORD}
+    hikari:
+      # 새벽에 놀던 연결을 바깥에서 끊어 SQLSTATE 08003 → 헬스체크 지연 (2026-11-24 UptimeRobot 중단)
+      # 끊기기 전에 연결을 바꾸고(10분), 노는 연결은 5분마다 확인
+      max-lifetime: ${SPRING_DATASOURCE_HIKARI_MAXLIFETIME:600000}
+      keepalive-time: ${SPRING_DATASOURCE_HIKARI_KEEPALIVETIME:300000}
   jpa:
     hibernate:
       ddl-auto: none
@@ -100,8 +105,8 @@ auth:
     # ID 토큰 aud: Android·웹 = 웹 클라이언트, iOS = iOS 클라이언트
     client-ids: ${GOOGLE_CLIENT_IDS:547095373091-d663tdou7mhivsltgtfoesrti7j98knl.apps.googleusercontent.com,547095373091-g01u6sh5re5g09cuu4c7b7hb54k4d46d.apps.googleusercontent.com}
   legacy-login:
-    # 옛 앱(email+name 만 보냄) 허용. 새 앱 보급 후 false
-    enabled: ${AUTH_LEGACY_LOGIN_ENABLED:true}
+    # 옛 앱(email+name 만 보냄) 허용 여부. 2026-12-01 운영에서 끔 (토큰 없는 로그인 차단)
+    enabled: ${AUTH_LEGACY_LOGIN_ENABLED:false}
 
 app:
   cors:
